@@ -6,7 +6,7 @@ App marcador de truco. PWA instalavel, 100% offline, sem backend, sem auth. Arma
 
 ## Tech Stack
 
-- Next.js 14+ (App Router)
+- Next.js 16 (App Router)
 - TypeScript strict
 - Tailwind CSS puro
 - idb (~1.2KB) para IndexedDB
