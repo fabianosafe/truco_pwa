@@ -6,7 +6,7 @@ import { MatchCard } from "@/components/MatchCard";
 import { useMatches } from "@/hooks/useMatches";
 
 export default function HomePage() {
-  const { activeMatch, loading } = useMatches();
+  const { activeMatch, loading, deleteMatch } = useMatches();
 
   return (
     <div className="flex w-full flex-col gap-8">
@@ -60,6 +60,7 @@ export default function HomePage() {
             match={activeMatch}
             href={`/partida/${activeMatch.id}`}
             actionLabel="Continuar partida"
+            onDelete={activeMatch.id !== undefined ? () => deleteMatch(activeMatch.id!) : undefined}
           />
         </section>
       ) : (

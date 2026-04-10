@@ -9,9 +9,18 @@ interface InstallGateProps {
 }
 
 export function InstallGate({ children }: InstallGateProps) {
-  const { canInstall, instructions, isStandalone, platform, promptInstall } = useInstallStatus();
+  const {
+    canInstall,
+    canOpenInstalledApp,
+    instructions,
+    isStandalone,
+    openInstalledApp,
+    platform,
+    promptInstall,
+    shouldBlock,
+  } = useInstallStatus();
 
-  if (isStandalone) {
+  if (isStandalone || !shouldBlock) {
     return <>{children}</>;
   }
 
@@ -35,6 +44,16 @@ export function InstallGate({ children }: InstallGateProps) {
           </p>
           <p className="mt-3">{instructions}</p>
         </div>
+
+        {canOpenInstalledApp ? (
+          <button
+            type="button"
+            onClick={openInstalledApp}
+            className="mt-8 inline-flex h-14 items-center justify-center rounded-full bg-stone-950 px-6 font-semibold tracking-[0.2em] text-stone-50 transition hover:scale-[1.02] dark:bg-amber-400 dark:text-stone-950"
+          >
+            Abrir aplicativo
+          </button>
+        ) : null}
 
         {canInstall ? (
           <button

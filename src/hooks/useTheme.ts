@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { THEME_STORAGE_KEY } from "@/lib/constants";
 import type { ThemeMode } from "@/lib/types";
@@ -28,21 +28,31 @@ export function getThemeSnapshot(): ThemeMode {
 }
 
 export function useTheme() {
-  const [theme, setTheme] = useState<ThemeMode>(() => getThemeSnapshot());
-  const hasStoredTheme = useMemo(
-    () => (typeof window !== "undefined" ? getStoredTheme() !== null : false),
-    [],
-  );
+  // Iniciar com "light" para corresponder ao render do servidor (sem localStorage).
+  // O inline script no layout já aplicou a classe CSS correta antes da hidratação,
+  // então não há flash visual — apenas o estado React é sincronizado após o mount.
+  const [theme, setTheme] = useState<ThemeMode>("light");
+  const [mounted, setMounted] = useState(false);
 
+  // Sincronizar com o valor real (localStorage / sistema) após o mount
   useEffect(() => {
+    const real = getThemeSnapshot();
+    setTheme(real);
+    setMounted(true);
+  }, []);
+
+  // Aplicar tema e persistir quando mudar (mas não no mount — o inline script já fez)
+  useEffect(() => {
+    if (!mounted) return;
     applyTheme(theme);
     window.localStorage.setItem(THEME_STORAGE_KEY, theme);
-  }, [theme]);
+  }, [theme, mounted]);
 
+  // Sincronizar com preferência do sistema quando não há preferência salva
   useEffect(() => {
-    if (hasStoredTheme) {
-      return;
-    }
+    if (!mounted) return;
+    const hasStored = getStoredTheme() !== null;
+    if (hasStored) return;
 
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const syncWithSystem = (event: MediaQueryListEvent) => {
@@ -50,17 +60,15 @@ export function useTheme() {
     };
 
     media.addEventListener("change", syncWithSystem);
-
-    return () => {
-      media.removeEventListener("change", syncWithSystem);
-    };
-  }, [hasStoredTheme]);
+    return () => media.removeEventListener("change", syncWithSystem);
+  }, [mounted]);
 
   return {
     theme,
+    mounted,
     setTheme,
     toggleTheme: () => {
-      setTheme((currentTheme) => (currentTheme === "dark" ? "light" : "dark"));
+      setTheme((current) => (current === "dark" ? "light" : "dark"));
     },
   };
 }

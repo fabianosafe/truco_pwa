@@ -1,14 +1,22 @@
 "use client";
 
+import Link from "next/link";
+
 import { MatchCard } from "@/components/MatchCard";
 import { useMatches } from "@/hooks/useMatches";
 
 export default function HistoricoPage() {
-  const { finishedMatches, loading } = useMatches();
+  const { finishedMatches, loading, deleteMatch } = useMatches();
 
   return (
     <div className="flex w-full flex-col gap-6">
       <section>
+        <Link
+          href="/"
+          className="inline-flex h-11 items-center justify-center rounded-full border border-black/10 px-4 text-sm font-semibold uppercase tracking-[0.22em] text-stone-800 transition hover:bg-black/5 dark:border-white/10 dark:text-stone-100 dark:hover:bg-white/5"
+        >
+          Voltar ao inicio
+        </Link>
         <p className="text-xs uppercase tracking-[0.34em] text-stone-500 dark:text-stone-400">Arquivo da mesa</p>
         <h1 className="mt-3 font-display text-6xl leading-none tracking-[0.12em] text-stone-950 dark:text-stone-50">
           Histórico de partidas
@@ -34,7 +42,11 @@ export default function HistoricoPage() {
       ) : (
         <div className="grid gap-4">
           {finishedMatches.map((match) => (
-            <MatchCard key={match.id} match={match} />
+            <MatchCard
+              key={match.id}
+              match={match}
+              onDelete={match.id !== undefined ? () => deleteMatch(match.id!) : undefined}
+            />
           ))}
         </div>
       )}

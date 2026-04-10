@@ -68,6 +68,13 @@ describe("NovaPartidaPage", () => {
     expect(createMatch).not.toHaveBeenCalled();
   });
 
+  it("uses a compact two-column player layout for each team section", () => {
+    render(<NovaPartidaPage />);
+
+    expect(screen.getByTestId("team-a-fields")).toHaveClass("grid-cols-2");
+    expect(screen.getByTestId("team-b-fields")).toHaveClass("grid-cols-2");
+  });
+
   it("creates the match and redirects on valid submit", async () => {
     render(<NovaPartidaPage />);
 

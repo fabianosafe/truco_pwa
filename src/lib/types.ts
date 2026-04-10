@@ -42,3 +42,10 @@ export interface BeforeInstallPromptEvent extends Event {
     platform: string;
   }>;
 }
+
+export interface InstalledRelatedApp {
+  platform: string;
+  url: string;
+  id?: string;
+  version?: string;
+}

@@ -3,7 +3,16 @@
 import { useTheme } from "@/hooks/useTheme";
 
 export function ThemeToggle() {
-  const { theme, toggleTheme } = useTheme();
+  const { theme, mounted, toggleTheme } = useTheme();
+
+  // Renderizar placeholder com mesmas dimensões até o mount para evitar layout shift.
+  // O conteúdo do botão depende do tema real (localStorage/sistema) — antes do mount
+  // o valor seria sempre "light" (valor padrão do servidor), causando mismatch de hidratação.
+  if (!mounted) {
+    return (
+      <div className="inline-flex h-11 w-[7.5rem] rounded-full border border-white/20 bg-black/10 dark:border-white/10 dark:bg-white/5" />
+    );
+  }
 
   return (
     <button

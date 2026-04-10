@@ -2,7 +2,7 @@
 
 import { startTransition, useEffect, useState } from "react";
 
-import { getActiveMatch, getFinishedMatches } from "@/lib/db";
+import { deleteMatch as dbDeleteMatch, getActiveMatch, getFinishedMatches } from "@/lib/db";
 import type { Match } from "@/lib/types";
 
 export function useMatches() {
@@ -50,10 +50,16 @@ export function useMatches() {
     };
   }, []);
 
+  async function deleteMatch(id: number) {
+    await dbDeleteMatch(id);
+    await refresh();
+  }
+
   return {
     activeMatch,
     finishedMatches,
     loading,
     refresh,
+    deleteMatch,
   };
 }

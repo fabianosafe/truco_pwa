@@ -2,7 +2,7 @@
 
 import { startTransition, useEffect, useMemo, useState } from "react";
 
-import { addPlayer, getAllPlayers } from "@/lib/db";
+import { addPlayer, deletePlayer as dbDeletePlayer, getAllPlayers } from "@/lib/db";
 import type { Player } from "@/lib/types";
 import { normalizeName } from "@/lib/utils";
 
@@ -73,11 +73,17 @@ export function usePlayers() {
       }));
   }
 
+  async function deletePlayer(id: number) {
+    await dbDeletePlayer(id);
+    await refresh();
+  }
+
   return {
     players,
     loading,
     refresh,
     ensurePlayer,
+    deletePlayer,
     getSuggestions,
   };
 }

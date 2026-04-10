@@ -65,31 +65,31 @@ export default function PartidaPage() {
   const winnerLabel = match.winner === "A" ? formatTeamLabel(match.teamA) : formatTeamLabel(match.teamB);
 
   return (
-    <div className="flex w-full flex-col gap-6">
-      <section className="rounded-[2rem] border border-black/10 bg-surface p-6 shadow-[0_24px_100px_rgba(15,23,42,0.10)] dark:border-white/10">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="flex w-full flex-col gap-3 sm:gap-4 lg:gap-6">
+      <section className="rounded-[1.4rem] border border-black/10 bg-surface p-4 shadow-[0_18px_60px_rgba(15,23,42,0.10)] sm:rounded-[1.7rem] sm:p-5 lg:rounded-[2rem] lg:p-6 lg:shadow-[0_24px_100px_rgba(15,23,42,0.10)] dark:border-white/10">
+        <div className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div>
-            <p className="text-xs uppercase tracking-[0.34em] text-stone-500 dark:text-stone-400">
+            <p className="text-[0.68rem] uppercase tracking-[0.28em] text-stone-500 sm:text-xs sm:tracking-[0.34em] dark:text-stone-400">
               Em jogo
             </p>
-            <h1 className="mt-3 font-display text-6xl leading-none tracking-[0.12em] text-stone-950 dark:text-stone-50">
+            <h1 className="mt-2 font-display text-4xl leading-none tracking-[0.09em] text-stone-950 sm:text-5xl lg:mt-3 lg:text-6xl lg:tracking-[0.12em] dark:text-stone-50">
               Placar da partida
             </h1>
-            <p className="mt-4 text-base leading-7 text-stone-700 dark:text-stone-300">
+            <p className="mt-2 text-sm leading-6 text-stone-700 sm:text-[0.95rem] sm:leading-6 lg:mt-4 lg:text-base lg:leading-7 dark:text-stone-300">
               Iniciada em {formatDateTime(match.startedAt)}. Quem chegar primeiro a 12 fecha a queda.
             </p>
           </div>
 
-          <div className="flex gap-3">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-3">
             <Link
               href="/"
-              className="inline-flex h-12 items-center justify-center rounded-full border border-black/10 px-5 text-sm font-semibold uppercase tracking-[0.22em] text-stone-800 dark:border-white/10 dark:text-stone-100"
+              className="inline-flex h-10 items-center justify-center rounded-full border border-black/10 px-3 text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-stone-800 sm:h-11 sm:px-4 sm:text-xs lg:h-12 lg:px-5 lg:text-sm lg:tracking-[0.22em] dark:border-white/10 dark:text-stone-100"
             >
               Inicio
             </Link>
             <Link
               href="/historico"
-              className="inline-flex h-12 items-center justify-center rounded-full border border-black/10 px-5 text-sm font-semibold uppercase tracking-[0.22em] text-stone-800 dark:border-white/10 dark:text-stone-100"
+              className="inline-flex h-10 items-center justify-center rounded-full border border-black/10 px-3 text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-stone-800 sm:h-11 sm:px-4 sm:text-xs lg:h-12 lg:px-5 lg:text-sm lg:tracking-[0.22em] dark:border-white/10 dark:text-stone-100"
             >
               Historico
             </Link>

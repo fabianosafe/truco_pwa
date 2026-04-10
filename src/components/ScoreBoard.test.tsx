@@ -57,4 +57,19 @@ describe("ScoreBoard", () => {
     expect(onScoreChange).toHaveBeenNthCalledWith(1, "A", 1);
     expect(onScoreChange).toHaveBeenNthCalledWith(2, "B", -1);
   });
+
+  it("uses a compact two-column scoreboard layout by default", () => {
+    const onScoreChange = vi.fn();
+
+    render(
+      <ScoreBoard
+        match={{ ...match, scoreA: 5, scoreB: 3, winner: null, finishedAt: null }}
+        teamAStats={null}
+        teamBStats={null}
+        onScoreChange={onScoreChange}
+      />,
+    );
+
+    expect(screen.getByTestId("scoreboard-grid")).toHaveClass("grid-cols-2");
+  });
 });

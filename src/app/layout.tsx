@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Chivo, Teko } from "next/font/google";
+import Script from "next/script";
 
 import { Header } from "@/components/Header";
 import { InstallGate } from "@/components/InstallGate";
@@ -17,21 +18,6 @@ const displayFont = Teko({
   weight: ["400", "500", "600", "700"],
 });
 
-const themeBootScript = `
-  (function() {
-    try {
-      var key = 'truco-pwa-theme';
-      var stored = window.localStorage.getItem(key);
-      var isDark = stored ? stored === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
-      document.documentElement.classList.toggle('dark', isDark);
-      document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
-    } catch (error) {
-      document.documentElement.classList.remove('dark');
-      document.documentElement.dataset.theme = 'light';
-    }
-  })();
-`;
-
 export const metadata: Metadata = {
   title: "Truco PWA",
   description: "Marcador de truco instalável, offline e sem backend.",
@@ -45,7 +31,18 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" suppressHydrationWarning className={`${bodyFont.variable} ${displayFont.variable}`}>
       <body className="font-sans antialiased">
-        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
+        {/*
+          Strategy "beforeInteractive" + dangerouslySetInnerHTML é o padrão suportado
+          no App Router para scripts inline que precisam rodar antes da hidratação.
+          Usar src="/theme-boot.js" causa console.error no React 19 — apenas inline funciona.
+        */}
+        <Script
+          id="theme-boot"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var k="truco-pwa-theme",s=localStorage.getItem(k),d=s?s==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.classList.toggle("dark",d);document.documentElement.dataset.theme=d?"dark":"light"}catch(e){document.documentElement.classList.remove("dark");document.documentElement.dataset.theme="light"}})();`,
+          }}
+        />
         <InstallGate>
           <div className="relative min-h-screen">
             <Header />

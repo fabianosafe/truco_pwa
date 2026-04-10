@@ -110,6 +110,11 @@ export async function addPlayer(name: string) {
   };
 }
 
+export async function deletePlayer(id: number) {
+  const database = await getDB();
+  await database.delete(PLAYERS_STORE, id);
+}
+
 export async function getAllPlayers() {
   const database = await getDB();
   const players = await database.getAll(PLAYERS_STORE);
@@ -260,6 +265,11 @@ export async function getAllTeamStats() {
 
     return right.wins - left.wins;
   });
+}
+
+export async function deleteMatch(id: number) {
+  const database = await getDB();
+  await database.delete(MATCHES_STORE, id);
 }
 
 export async function resetDB() {

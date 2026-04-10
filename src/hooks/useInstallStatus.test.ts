@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 
-import { useInstallStatus } from "@/hooks/useInstallStatus";
+import { getInstallGateState, useInstallStatus } from "@/hooks/useInstallStatus";
 
 function mockMatchMedia(matches: boolean) {
   Object.defineProperty(window, "matchMedia", {
@@ -20,10 +20,15 @@ function mockMatchMedia(matches: boolean) {
 
 describe("useInstallStatus", () => {
   beforeEach(() => {
+    localStorage.clear();
     mockMatchMedia(false);
     Object.defineProperty(navigator, "standalone", {
       configurable: true,
       value: false,
+    });
+    Object.defineProperty(navigator, "getInstalledRelatedApps", {
+      configurable: true,
+      value: vi.fn().mockResolvedValue([]),
     });
     Object.defineProperty(window.navigator, "userAgent", {
       configurable: true,
@@ -77,5 +82,70 @@ describe("useInstallStatus", () => {
     expect(preventDefault).toHaveBeenCalled();
     expect(prompt).toHaveBeenCalledTimes(1);
     expect(result.current.canInstall).toBe(false);
+  });
+
+  it("detects when the related web app is already installed", async () => {
+    Object.defineProperty(navigator, "getInstalledRelatedApps", {
+      configurable: true,
+      value: vi.fn().mockResolvedValue([
+        {
+          platform: "webapp",
+          id: "/",
+          url: "/manifest.webmanifest",
+        },
+      ]),
+    });
+
+    const { result } = renderHook(() => useInstallStatus());
+
+    await waitFor(() => {
+      expect(result.current.canOpenInstalledApp).toBe(true);
+    });
+
+    expect(result.current.canInstall).toBe(false);
+  });
+
+  it("marks the app as installed after the appinstalled event fires", async () => {
+    const { result } = renderHook(() => useInstallStatus());
+
+    act(() => {
+      window.dispatchEvent(new Event("appinstalled"));
+    });
+
+    await waitFor(() => {
+      expect(result.current.canOpenInstalledApp).toBe(true);
+    });
+  });
+});
+
+describe("getInstallGateState", () => {
+  it("does not block the app during development", () => {
+    expect(
+      getInstallGateState({
+        isStandalone: false,
+        platform: "android",
+        nodeEnv: "development",
+      }),
+    ).toBe(false);
+  });
+
+  it("does not block desktop browsers in production", () => {
+    expect(
+      getInstallGateState({
+        isStandalone: false,
+        platform: "other",
+        nodeEnv: "production",
+      }),
+    ).toBe(false);
+  });
+
+  it("keeps the install gate for mobile browsers in production", () => {
+    expect(
+      getInstallGateState({
+        isStandalone: false,
+        platform: "ios",
+        nodeEnv: "production",
+      }),
+    ).toBe(true);
   });
 });

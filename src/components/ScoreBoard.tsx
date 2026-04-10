@@ -11,7 +11,10 @@ interface ScoreBoardProps {
 
 export function ScoreBoard({ match, onScoreChange, teamAStats, teamBStats }: ScoreBoardProps) {
   return (
-    <div className="grid gap-5 lg:grid-cols-[1fr_auto_1fr] lg:items-stretch">
+    <div
+      data-testid="scoreboard-grid"
+      className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-[1fr_auto_1fr] lg:items-stretch lg:gap-5"
+    >
       <TeamScore
         teamId="A"
         label={formatTeamLabel(match.teamA)}
